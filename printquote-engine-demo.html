@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PrintQuote Engine — ตัวอย่าง (โมดูล 1)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f8fafc; color: #0f172a; font-family: system-ui, -apple-system, "Segoe UI", "Helvetica Neue", sans-serif; }
+  input { font-family: inherit; }
+  input[type=number]::-webkit-outer-spin-button, input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 18px; font-weight: 700; margin: 0 0 2px; color: #1e293b; }
+  .muted { color: #64748b; font-size: 12px; margin: 0; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 16px; }
+  @media (min-width: 880px) { .grid { grid-template-columns: 2fr 1fr; align-items: start; } }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 16px; }
+  .card:last-child { margin-bottom: 0; }
+  .hd { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 12px 12px 0 0; font-weight: 600; font-size: 14px; color: #1e293b; }
+  .hd .ico { font-size: 15px; }
+  .hd small { display: block; font-weight: 400; color: #64748b; font-size: 12px; }
+  .hd-indigo { background: #eef2ff; } .hd-teal { background: #f0fdfa; } .hd-orange { background: #fff7ed; }
+  .hd-dark { background: #1e293b; color: #fff; }
+  .body { padding: 16px; }
+  .g3 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (min-width: 520px) { .g3 { grid-template-columns: 1fr 1fr 1fr; } }
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .fld .lab { font-size: 12px; font-weight: 500; color: #475569; }
+  .inp { margin-top: 4px; display: flex; align-items: center; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; }
+  .inp:focus-within { border-color: #6366f1; }
+  .inp input { width: 100%; border: 0; outline: 0; padding: 6px 8px; font-size: 14px; background: transparent; color: #0f172a; }
+  .inp .suf { padding: 0 8px; font-size: 12px; color: #94a3b8; white-space: nowrap; }
+  .hint { margin-top: 2px; font-size: 12px; color: #94a3b8; display: block; }
+  .tgl { margin-top: 4px; display: inline-flex; border: 1px solid #cbd5e1; border-radius: 6px; padding: 2px; }
+  .tgl button { border: 0; background: transparent; color: #64748b; font-size: 12px; font-weight: 500; padding: 4px 12px; border-radius: 4px; cursor: pointer; }
+  .tgl button.on { background: #4f46e5; color: #fff; }
+  .foot { margin-top: 12px; font-size: 12px; color: #64748b; }
+  .foot b { color: #334155; }
+  .side .card { position: sticky; top: 16px; margin-bottom: 0; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; }
+  .row .lbl { font-size: 14px; color: #475569; }
+  .row .val { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .crow { border-top: 1px solid #e2e8f0; padding-top: 8px; margin-top: 4px; }
+  .crow .lbl { font-weight: 600; color: #1e293b; }
+  .crow .val { font-size: 16px; font-weight: 700; }
+  .amber { color: #b45309; } .green { color: #047857; }
+  .brow { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; }
+  .brow .lbl { font-size: 14px; color: #475569; }
+  .brow .lbl small { color: #94a3b8; font-size: 12px; margin-left: 4px; }
+  .bbox { display: flex; align-items: center; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 6px; }
+  .bbox.ov { border-color: #fbbf24; background: #fffbeb; }
+  .bbox input { width: 92px; border: 0; background: transparent; text-align: right; padding: 4px 8px; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; outline: 0; color: #334155; }
+  .bbox.ov input { color: #92400e; }
+  .rs { border: 0; background: transparent; color: #d97706; cursor: pointer; font-size: 15px; width: 22px; padding: 0; visibility: hidden; }
+  .rs.show { visibility: visible; }
+  .pricebox { margin-top: 12px; background: #eef2ff; border-radius: 8px; padding: 12px; }
+  .pricebox .r1 { display: flex; justify-content: space-between; align-items: baseline; }
+  .pricebox .pl { font-size: 14px; font-weight: 600; color: #312e81; }
+  .pricebox .pv { font-size: 20px; font-weight: 700; color: #4338ca; font-variant-numeric: tabular-nums; }
+  .pricebox .r2 { display: flex; justify-content: space-between; margin-top: 4px; }
+  .pricebox .sl { font-size: 12px; color: #4338ca; }
+  .pricebox .sv { font-size: 13px; font-weight: 600; color: #047857; font-variant-numeric: tabular-nums; }
+  .eq { text-align: center; font-size: 12px; color: #94a3b8; margin: 8px 0 0; }
+  .warn { margin-top: 12px; gap: 8px; background: #fef2f2; color: #b91c1c; padding: 8px; border-radius: 6px; font-size: 12px; display: none; }
+  .hintbar { margin-top: 12px; border-top: 1px solid #f1f5f9; padding-top: 8px; font-size: 12px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>PrintQuote Engine — โมดูล 1 (ตัวอย่าง)</h1>
+  <p class="muted">เครื่องคิดต้นทุน/เสนอราคาสำหรับโรงพิมพ์ ปรับยืดหยุ่นได้ · ทุกบรรทัด breakdown แก้มือได้ · เวอร์ชันทดสอบเพื่อรีวิว</p>
+  <div class="grid">
+    <div class="col-main">
+      <section class="card">
+        <header class="hd hd-indigo"><span class="ico">⚙️</span><div>ระบบหลังบ้าน<small>ตั้งค่าครั้งเดียวต่อโรงพิมพ์ → คิดอัตโนมัติ</small></div></header>
+        <div class="body">
+          <div class="g3" id="set1"></div>
+          <div class="g2" style="margin-top:12px" id="set2"></div>
+        </div>
+      </section>
+      <section class="card">
+        <header class="hd hd-teal"><span class="ico">📄</span><div>โซนกระดาษ<small>กรอกมือทั้งหมด — ตัดระบบตัดไซส์พิเศษอัตโนมัติออก</small></div></header>
+        <div class="body">
+          <div class="g3" id="paper"></div>
+          <p class="foot" id="hp-paper"></p>
+        </div>
+      </section>
+      <section class="card">
+        <header class="hd hd-orange"><span class="ico">🖨️</span><div>โซนงานพิมพ์ (Impression)<small>2 ด้านนับเป็นสองชุดสี · เพลทคิดอัตโนมัติ</small></div></header>
+        <div class="body">
+          <div class="g3" id="print"></div>
+          <p class="foot" id="hp-print"></p>
+        </div>
+      </section>
+    </div>
+    <div class="side">
+      <div class="card">
+        <header class="hd hd-dark"><span class="ico">🧮</span>Breakdown ต้นทุน → ราคาขาย</header>
+        <div class="body" style="padding-top:8px">
+          <div id="breakdown"></div>
+          <div class="row crow"><span class="lbl">ต้นทุนตรงรวม (C)</span><span class="val" id="v-C">0.00</span></div>
+          <div class="row" style="margin-top:6px"><span class="lbl" id="l-oh">Overhead</span><span class="val amber" id="v-oh">0.00</span></div>
+          <div class="row"><span class="lbl" id="l-gp">กำไร GP</span><span class="val green" id="v-gp">0.00</span></div>
+          <div id="pricewrap">
+            <div class="pricebox">
+              <div class="r1"><span class="pl">ราคาขาย</span><span class="pv" id="v-price">0.00</span></div>
+              <div class="r2"><span class="sl">กำไรสุทธิ (ราคา − C − OH)</span><span class="sv" id="v-net">0.00</span></div>
+            </div>
+            <p class="eq">C + Overhead + กำไร = ราคาขาย</p>
+          </div>
+          <div class="warn" id="warnwrap">⚠️ % รวมเกิน 100 ในฐานยอดขาย — ลด Overhead หรือ GP ลง</div>
+          <p class="hintbar">ช่องสีเหลือง = กรอกมือทับค่าอัตโนมัติ · กด ↺ เพื่อคืนค่าเดิม</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var s = {
+  impressionRate: 0.3, minCharge: 800, plateUnitPrice: 250,
+  overheadPct: 15, overheadBasis: 'cost', gpPct: 20, gpBasis: 'sales',
+  fullSheet: '31×43"', pa: 2, lay: 8, wastePct: 5, paperPrice: 12, orderQty: 5000,
+  colorsFront: 4, colorsBack: 0, ink: 0, film: 0, design: 0, proof: 500
+};
+var ov = {};
+
+function num(v){ var x = parseFloat(v); return isNaN(x) ? 0 : x; }
+function baht(v){ return (v || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function intf(v){ return (v || 0).toLocaleString('th-TH'); }
+function byId(id){ return document.getElementById(id); }
+function setText(id, t){ var e = byId(id); if (e) e.textContent = t; }
+
+function computeQuote(s, ov){
+  var orderQty = num(s.orderQty), lay = Math.max(num(s.lay),1), pa = Math.max(num(s.pa),1), wastePct = num(s.wastePct);
+  var baseSheets = Math.ceil(orderQty / lay);
+  var printedSheets = Math.ceil(baseSheets * (1 + wastePct/100));
+  var fullSheets = Math.ceil(printedSheets / pa);
+  var paperCost = fullSheets * num(s.paperPrice);
+  var totalColors = num(s.colorsFront) + num(s.colorsBack);
+  var impressions = printedSheets * totalColors;
+  var impressionRaw = impressions * num(s.impressionRate);
+  var impressionCost = Math.max(impressionRaw, num(s.minCharge));
+  var plates = totalColors;
+  var plateCost = plates * num(s.plateUnitPrice);
+  var prepress = num(s.ink) + num(s.film) + num(s.design) + num(s.proof);
+  var autos = { paper: paperCost, print: impressionCost, plate: plateCost, prepress: prepress, postpress: 0, labor: 0 };
+  function eff(k, auto){ return (ov[k] !== undefined && ov[k] !== '') ? num(ov[k]) : auto; }
+  var C = eff('paper',paperCost) + eff('print',impressionCost) + eff('plate',plateCost) + eff('prepress',prepress) + eff('postpress',0) + eff('labor',0);
+  var oh = num(s.overheadPct)/100, gp = num(s.gpPct)/100;
+  var price = 0, overheadAmt = 0, profit = 0, valid = true;
+  if (s.overheadBasis==='cost' && s.gpBasis==='cost'){ price = C*(1+oh)*(1+gp); overheadAmt = C*oh; profit = C*(1+oh)*gp; }
+  else if (s.overheadBasis==='cost' && s.gpBasis==='sales'){ if(gp>=1)valid=false; price = (C*(1+oh))/(1-gp); overheadAmt = C*oh; profit = price*gp; }
+  else if (s.overheadBasis==='sales' && s.gpBasis==='sales'){ if(oh+gp>=1)valid=false; price = C/(1-oh-gp); overheadAmt = price*oh; profit = price*gp; }
+  else { if(oh>=1)valid=false; price = (C*(1+gp))/(1-oh); overheadAmt = price*oh; profit = C*gp; }
+  var netProfit = price - C - overheadAmt;
+  var marginPct = price>0 ? (netProfit/price)*100 : 0;
+  return { autos: autos, printedSheets: printedSheets, fullSheets: fullSheets, plates: plates, impressions: impressions, impressionRaw: impressionRaw, C: C, overheadAmt: overheadAmt, profit: profit, price: price, netProfit: netProfit, marginPct: marginPct, valid: valid };
+}
+
+function fieldHTML(f){
+  if (f.spacer) return '<div></div>';
+  var suf = f.suf ? '<span class="suf">'+f.suf+'</span>' : '';
+  var hint = f.hint ? '<span class="hint">'+f.hint+'</span>' : '';
+  var type = f.text ? 'text' : 'number';
+  return '<label class="fld"><span class="lab">'+f.label+'</span><div class="inp"><input id="f-'+f.k+'" type="'+type+'" step="any" value="'+s[f.k]+'"/>'+suf+'</div>'+hint+'</label>';
+}
+function toggleHTML(key, label){
+  return '<div><span class="lab">'+label+'</span><div class="tgl" data-key="'+key+'"><button data-val="cost">ต้นทุน</button><button data-val="sales">ยอดขาย</button></div></div>';
+}
+
+var set1 = [ {k:'impressionRate',label:'ค่าพิมพ์ / Impression',suf:'บาท'}, {k:'minCharge',label:'ค่าเปิดเครื่องขั้นต่ำ',suf:'บาท'}, {k:'plateUnitPrice',label:'ราคาเพลท / ชิ้น',suf:'บาท'} ];
+var paper = [ {k:'fullSheet',label:'ขนาดกระดาษเต็ม',text:true,hint:'ไว้อ้างอิง'}, {k:'pa',label:'ผ่า (เต็ม → กี่แผ่นพิมพ์)',suf:'แผ่น'}, {k:'lay',label:'เลย์ (ตัว/แผ่นพิมพ์)',suf:'ตัว'}, {k:'wastePct',label:'เผื่อเสีย',suf:'%'}, {k:'paperPrice',label:'ราคากระดาษ / แผ่นเต็ม',suf:'บาท'}, {k:'orderQty',label:'จำนวนงาน',suf:'ชิ้น'} ];
+var prnt = [ {k:'colorsFront',label:'จำนวนสี — ด้านหน้า',suf:'สี'}, {k:'colorsBack',label:'จำนวนสี — ด้านหลัง',suf:'สี'}, {spacer:true}, {k:'ink',label:'ค่าสี',suf:'บาท'}, {k:'film',label:'ค่าฟิล์มก่อนพิมพ์',suf:'บาท'}, {k:'design',label:'ค่าแบบ',suf:'บาท'}, {k:'proof',label:'ค่าบรูฟ',suf:'บาท'} ];
+var brk = [ {k:'paper',label:'ค่ากระดาษ'}, {k:'print',label:'ค่าพิมพ์',note:true}, {k:'plate',label:'ค่าเพลท'}, {k:'prepress',label:'ก่อนพิมพ์'}, {k:'postpress',label:'งานหลังพิมพ์',sub:'กรอกมือ'}, {k:'labor',label:'ค่าแรง',sub:'กรอกมือ'} ];
+
+byId('set1').innerHTML = set1.map(fieldHTML).join('');
+byId('set2').innerHTML = fieldHTML({k:'overheadPct',label:'Overhead %',suf:'%'}) + toggleHTML('overheadBasis','ฐาน Overhead') + fieldHTML({k:'gpPct',label:'GP %',suf:'%'}) + toggleHTML('gpBasis','ฐาน GP');
+byId('paper').innerHTML = paper.map(fieldHTML).join('');
+byId('print').innerHTML = prnt.map(fieldHTML).join('');
+byId('breakdown').innerHTML = brk.map(function(b){
+  var sub = b.sub ? ' <small>'+b.sub+'</small>' : '';
+  var note = b.note ? ' <small id="note-print"></small>' : '';
+  return '<div class="brow"><span class="lbl">'+b.label+sub+note+'</span>'
+    + '<div style="display:flex;align-items:center;gap:4px">'
+    + '<div class="bbox" id="bx-'+b.k+'"><input id="b-'+b.k+'" type="number" step="any"/></div>'
+    + '<button class="rs" id="rs-'+b.k+'">↺</button></div></div>';
+}).join('');
+
+['impressionRate','minCharge','plateUnitPrice','overheadPct','gpPct'].concat(paper.map(function(f){return f.k;})).concat(['colorsFront','colorsBack','ink','film','design','proof']).forEach(function(k){
+  var el = byId('f-'+k); if (!el) return;
+  el.addEventListener('input', function(e){ s[k] = e.target.value; recompute(); });
+});
+brk.forEach(function(b){
+  byId('b-'+b.k).addEventListener('input', function(e){ ov[b.k] = e.target.value; recompute(); });
+  byId('rs-'+b.k).addEventListener('click', function(){ delete ov[b.k]; recompute(); });
+});
+document.querySelectorAll('.tgl').forEach(function(group){
+  var key = group.getAttribute('data-key');
+  group.querySelectorAll('button').forEach(function(btn){
+    btn.addEventListener('click', function(){ s[key] = btn.getAttribute('data-val'); recompute(); });
+  });
+});
+
+function syncToggle(key){
+  var group = document.querySelector('.tgl[data-key="'+key+'"]');
+  group.querySelectorAll('button').forEach(function(btn){
+    if (btn.getAttribute('data-val') === s[key]) btn.classList.add('on'); else btn.classList.remove('on');
+  });
+}
+
+function recompute(){
+  var r = computeQuote(s, ov);
+  setText('hp-paper', 'แผ่นพิมพ์ ' + intf(r.printedSheets) + ' แผ่น · ซื้อกระดาษเต็ม ' + intf(r.fullSheets) + ' แผ่น');
+  setText('hp-print', 'เพลท ' + intf(r.plates) + ' ชิ้น · Impression ' + intf(r.impressions));
+  setText('note-print', r.impressionRaw < num(s.minCharge) ? '(ขั้นต่ำ)' : '');
+  for (var k in r.autos){
+    var overridden = (ov[k] !== undefined && ov[k] !== '');
+    var box = byId('bx-'+k), inp = byId('b-'+k), rs = byId('rs-'+k);
+    if (!overridden){ inp.value = (r.autos[k] || 0).toFixed(2); box.classList.remove('ov'); rs.classList.remove('show'); }
+    else { box.classList.add('ov'); rs.classList.add('show'); }
+  }
+  setText('v-C', baht(r.C));
+  setText('l-oh', 'Overhead (' + (s.overheadBasis==='cost'?'จากต้นทุน':'จากยอดขาย') + ')');
+  setText('v-oh', baht(r.overheadAmt));
+  setText('l-gp', 'กำไร GP (' + (s.gpBasis==='cost'?'จากต้นทุน':'จากยอดขาย') + ')');
+  setText('v-gp', baht(r.profit));
+  if (!r.valid){ byId('pricewrap').style.display='none'; byId('warnwrap').style.display='flex'; }
+  else {
+    byId('pricewrap').style.display='block'; byId('warnwrap').style.display='none';
+    setText('v-price', baht(r.price));
+    setText('v-net', baht(r.netProfit) + ' · ' + r.marginPct.toFixed(1) + '%');
+  }
+  syncToggle('overheadBasis'); syncToggle('gpBasis');
+}
+
+recompute();
+</script>
+</body>
+</html>
